@@ -110,6 +110,38 @@ function eyeon_get_center() {
   return $response['data'];
 }
 
+/**
+ * Per-request memoized wrapper around eyeon_get_center().
+ *
+ * eyeon_get_center() performs an HTTP request on every call, so code that only
+ * needs read access to the center (map version, id) should use this instead.
+ */
+function eyeon_get_center_cached() {
+	static $center = null;
+	static $loaded = false;
+
+	if ( ! $loaded ) {
+		$center = eyeon_get_center();
+		$loaded = true;
+	}
+
+	return $center;
+}
+
+/**
+ * Returns the center's map version (1 or 2) for this request, or null when the
+ * center could not be loaded (so callers can avoid acting on bad data).
+ */
+function eyeon_get_map_version() {
+	$center = eyeon_get_center_cached();
+
+	if ( ! is_array( $center ) ) {
+		return null;
+	}
+
+	return ( isset( $center['map_version'] ) && intval( $center['map_version'] ) === 2 ) ? 2 : 1;
+}
+
 function eyeon_get_api_error_message( $response ) {
 	if ( ! empty( $response['error'] ) && is_string( $response['error'] ) ) {
 		return $response['error'];

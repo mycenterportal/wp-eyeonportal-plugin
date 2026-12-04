@@ -17,22 +17,25 @@ class EyeOn_Map_Widget extends \Elementor\Widget_Base {
       return ['eyeon'];
   }
 
+  /**
+   * The map bundle (V1 `eyeon-map` or V2 `eyeon-map-v2`) is intentionally NOT
+   * declared here. Elementor (3.24+) snapshots get_script_depends() and
+   * get_style_depends() into the `_elementor_page_assets` post meta the first
+   * time a page is saved/rendered and reuses it forever, so a page saved while
+   * the center was on V1 kept enqueueing the V1 bundle after the center moved
+   * to V2. render.php enqueues the correct bundle for the center's current
+   * map version, and eyeon_elementor_dequeue_stale_map_bundle() (see
+   * elementor/RegisterWidgets.php) removes a stale one from old snapshots.
+   */
   public function get_script_depends() {
-		$center = function_exists( 'eyeon_get_center' ) ? eyeon_get_center() : null;
-		$map_version = ( is_array( $center ) && isset( $center['map_version'] ) && intval( $center['map_version'] ) === 2 ) ? 2 : 1;
-		return [
-      $map_version === 2 ? 'eyeon-map-v2' : 'eyeon-map',
-    ];
-	}
-  
-	public function get_style_depends() {
-		$center = function_exists( 'eyeon_get_center' ) ? eyeon_get_center() : null;
-		$map_version = ( is_array( $center ) && isset( $center['map_version'] ) && intval( $center['map_version'] ) === 2 ) ? 2 : 1;
+    return [];
+  }
+
+  public function get_style_depends() {
     return [
-      $map_version === 2 ? 'eyeon-map-v2' : 'eyeon-map',
       'eyeon-elementor-style'
     ];
-	}
+  }
 
   protected function render() {
     global $mcd_settings;
