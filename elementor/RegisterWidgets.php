@@ -42,6 +42,75 @@ function eyeon_elementor_scripts() {
 add_action( 'wp_enqueue_scripts', 'eyeon_elementor_scripts' );
 
 /*
+Map bundle handling
+
+The map widget no longer declares its bundle in get_script_depends() /
+get_style_depends() (Elementor pins those per page in `_elementor_page_assets`),
+so:
+ - the Elementor editor preview (which enqueues every widget's dependencies)
+   gets the bundle through the hooks below, and
+ - pages whose saved Elementor snapshot still lists the wrong bundle (e.g. a
+   page saved while the center was on V1) have the stale bundle dequeued.
+render.php enqueues the correct bundle for the widget itself.
+*/
+function eyeon_elementor_preview_map_assets() {
+  $handle = ( eyeon_get_map_version() === 2 ) ? 'eyeon-map-v2' : 'eyeon-map';
+  wp_enqueue_script( $handle );
+}
+add_action( 'elementor/preview/enqueue_scripts', 'eyeon_elementor_preview_map_assets' );
+
+function eyeon_elementor_preview_map_styles() {
+  $handle = ( eyeon_get_map_version() === 2 ) ? 'eyeon-map-v2' : 'eyeon-map';
+  wp_enqueue_style( $handle );
+}
+add_action( 'elementor/preview/enqueue_styles', 'eyeon_elementor_preview_map_styles' );
+
+/**
+ * Dequeue the map bundle that does not match the center's map version.
+ * Runs at several late points because Elementor can enqueue a page's saved
+ * assets while the content renders (after wp_enqueue_scripts).
+ */
+function eyeon_elementor_dequeue_stale_map_bundle() {
+  if ( is_admin() ) {
+    return;
+  }
+
+  // Only act when one of our map handles is actually queued, so pages without
+  // a map never trigger the center API lookup.
+  $v1_queued = wp_script_is( 'eyeon-map', 'enqueued' ) || wp_style_is( 'eyeon-map', 'enqueued' );
+  $v2_queued = wp_script_is( 'eyeon-map-v2', 'enqueued' ) || wp_style_is( 'eyeon-map-v2', 'enqueued' );
+  if ( ! $v1_queued && ! $v2_queued ) {
+    return;
+  }
+
+  // Leave the Elementor editor preview alone; it is handled by the hooks above.
+  if ( class_exists( '\Elementor\Plugin' ) && isset( \Elementor\Plugin::$instance->preview ) && \Elementor\Plugin::$instance->preview->is_preview_mode() ) {
+    return;
+  }
+
+  $map_version = eyeon_get_map_version();
+  if ( $map_version === null ) {
+    return; // Center unavailable: don't guess.
+  }
+
+  $stale = ( $map_version === 2 ) ? 'eyeon-map' : 'eyeon-map-v2';
+  $marker = ( $map_version === 2 ) ? '/assets/map-releases/' : '/assets/map-v2-releases/';
+
+  // Only touch handles registered by this plugin.
+  $script = wp_scripts()->registered[ $stale ] ?? null;
+  if ( $script && is_string( $script->src ) && strpos( $script->src, $marker ) !== false ) {
+    wp_dequeue_script( $stale );
+  }
+  $style = wp_styles()->registered[ $stale ] ?? null;
+  if ( $style && is_string( $style->src ) && strpos( $style->src, $marker ) !== false ) {
+    wp_dequeue_style( $stale );
+  }
+}
+add_action( 'wp_enqueue_scripts', 'eyeon_elementor_dequeue_stale_map_bundle', PHP_INT_MAX );
+add_action( 'wp_print_styles', 'eyeon_elementor_dequeue_stale_map_bundle', 0 );
+add_action( 'wp_print_footer_scripts', 'eyeon_elementor_dequeue_stale_map_bundle', 1 );
+
+/*
 Scripts & Styles for Elementor widget editor
 */
 function eyeon_elementor_editor_scripts() {

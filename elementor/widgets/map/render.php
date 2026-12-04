@@ -5,7 +5,7 @@ $filtered_settings = array_intersect_key($settings, array_flip([
 ]));
 $unique_id = uniqid();
 
-$center = eyeon_get_center();
+$center = eyeon_get_center_cached();
 $map_version = ( is_array( $center ) && isset( $center['map_version'] ) && intval( $center['map_version'] ) === 2 ) ? 2 : 1;
 
 if ( $map_version === 2 ) {
