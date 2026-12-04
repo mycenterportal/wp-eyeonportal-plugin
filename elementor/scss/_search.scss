@@ -114,6 +114,49 @@
   }
 }
 
+// Keep the search field's focus, hover and active appearance identical to its
+// resting state, so a theme or Elementor kit cannot add a ring, outline or
+// box-shadow. Elementor style controls still apply to the resting state (and
+// therefore to these states). Do not set border or background on the wrapper
+// here — those are customized on the EyeOn Search widget.
+.search-div.search-div {
+  &,
+  &:hover,
+  &:focus,
+  &:focus-within,
+  &:focus-visible,
+  &:active,
+  .search-field,
+  .search-field:hover,
+  .search-field:focus,
+  .search-field:focus-within,
+  .search-field:focus-visible,
+  .search-field:active {
+    outline: none !important;
+    outline-offset: 0 !important;
+    -webkit-box-shadow: none !important;
+    box-shadow: none !important;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  input.stores-search,
+  input.stores-search:hover,
+  input.stores-search:focus,
+  input.stores-search:focus-visible,
+  input.stores-search:focus-within,
+  input.stores-search:active {
+    outline: none !important;
+    outline-offset: 0 !important;
+    -webkit-box-shadow: none !important;
+    box-shadow: none !important;
+    border: none !important;
+    background-color: transparent !important;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+}
+
 @keyframes search-spinner {
   to {
     transform: rotate(360deg);
