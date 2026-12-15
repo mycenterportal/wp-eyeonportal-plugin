@@ -116,8 +116,11 @@ Scripts & Styles for Elementor widget editor
 function eyeon_elementor_editor_scripts() {
   global $mcd_settings;
 
+  // Shared loading / empty / error messages for async-filled select2 controls
+  wp_register_script( 'eyeon-async-select-state-script', mcd_version_url( 'elementor/controls/async-select-state.js' ), array('jquery') );
+
   // Retailers Categories Select2
-  wp_register_script( 'eyeon-retailers-categories-script', mcd_version_url( 'elementor/controls/retailer-categories.js' ), array('jquery') );
+  wp_register_script( 'eyeon-retailers-categories-script', mcd_version_url( 'elementor/controls/retailer-categories.js' ), array('jquery', 'eyeon-async-select-state-script') );
   $categoriesCustomData = array(
     'ajaxurl' => admin_url('admin-ajax.php'),
     'api_endpoint' => MCD_API_STORES.'/categories',
@@ -127,7 +130,7 @@ function eyeon_elementor_editor_scripts() {
   wp_enqueue_script( 'eyeon-retailers-categories-script' );
 
   // Retailers Tags Select2
-  wp_register_script( 'eyeon-retailers-tags-script', mcd_version_url( 'elementor/controls/retailer-tags.js' ) );
+  wp_register_script( 'eyeon-retailers-tags-script', mcd_version_url( 'elementor/controls/retailer-tags.js' ), array('jquery', 'eyeon-async-select-state-script') );
   $tagsCustomData = array(
     'ajaxurl' => admin_url('admin-ajax.php'),
     'api_endpoint' => MCD_API_STORES.'/tags',

@@ -19,6 +19,17 @@ jQuery(function ($) {
       tagsSelect2.trigger('change');
 
       tagsSelect2.select2({
+        language: {
+          searching: function () {
+            return 'Loading…';
+          },
+          errorLoading: function () {
+            return "Couldn't load tags";
+          },
+          noResults: function () {
+            return 'No results found';
+          }
+        },
         ajax: {
           url: tagsCustomData.ajaxurl + '?api=' + tagsCustomData.api_endpoint,
           data: function (params) {

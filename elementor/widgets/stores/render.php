@@ -8,6 +8,7 @@ $fields = [
   'custom_flags',
   'categories_sidebar',
   'retailer_categories',
+  'retailer_exclude_categories',
   'retailer_tags',
   'featured_image',
   'no_results_found_text',
@@ -104,6 +105,9 @@ jQuery(document).ready(function($) {
   settings.retailer_categories = settings.retailer_categories.map(function (item) {
     return parseInt(item);
   });
+  settings.retailer_exclude_categories = (settings.retailer_exclude_categories || []).map(function (item) {
+    return parseInt(item);
+  });
 
   const eyeonStores = $('#eyeon-stores-<?= $unique_id ?>');
   const categoryList = $('#stores-categories-<?= $unique_id ?>');
@@ -119,10 +123,14 @@ jQuery(document).ready(function($) {
   const allCategoriesLabel = 'Categories';
 
   const filterCategoryIds = [];
+  const excludeCategoryIds = [];
   const filterTagIds = [];
   $.each(settings.retailer_categories, function(index, category) {
     filterCategoryIds.push(parseInt(category));
   }); 
+  $.each(settings.retailer_exclude_categories, function(index, category) {
+    excludeCategoryIds.push(parseInt(category));
+  });
   $.each(settings.retailer_tags || [], function(index, tag) {
     const parseTag = JSON.parse(tag);
     filterTagIds.push(parseTag.id);
@@ -163,6 +171,16 @@ jQuery(document).ready(function($) {
         });
       }
       
+      // Exclude stores that belong to any excluded category (if any specified)
+      if (excludeCategoryIds.length > 0) {
+        allRetailers = allRetailers.filter(function(retailer) {
+          if (!retailer.categories || retailer.categories.length === 0) return true;
+          return !retailer.categories.some(function(cat) {
+            return excludeCategoryIds.includes(cat.id);
+          });
+        });
+      }
+
       // Filter by tags (if any specified)
       if (filterTagIds.length > 0) {
         allRetailers = allRetailers.filter(function(retailer) {
