@@ -168,7 +168,20 @@ class EyeOn_Stores_Widget extends \Elementor\Widget_Base {
     $this->add_control(
       'retailer_categories',
       [
-        'label' => __( 'Categories', EYEON_NAMESPACE ),
+        'label' => __( 'Include categories', EYEON_NAMESPACE ),
+        'type' => \Elementor\Controls_Manager::SELECT2,
+        'options' => [],
+        'default' => [],
+        'multiple' => true,
+        'label_block' => true,
+        'frontend_available' => true,
+      ]
+    );
+
+    $this->add_control(
+      'retailer_exclude_categories',
+      [
+        'label' => __( 'Exclude categories', EYEON_NAMESPACE ),
         'type' => \Elementor\Controls_Manager::SELECT2,
         'options' => [],
         'default' => [],
