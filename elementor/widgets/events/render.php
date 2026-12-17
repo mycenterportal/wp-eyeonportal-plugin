@@ -344,6 +344,11 @@ jQuery(document).ready(function($) {
     const times = listTimeResult(event, showTimeSetting);
     const isCustom = event.event_type === 'custom';
 
+    // Static events (ongoing) never show a date, "Ongoing" label, or calendar icon publicly.
+    if (event.event_type === 'ongoing') {
+      return { showDate: false, dateText: null, showTime: times.showTime, timeStart: times.timeStart, timeEnd: times.timeEnd };
+    }
+
     if (dateDisplay === 'hide') {
       if (isCustom) {
         return { showDate: false, showTime: false, dateText: null, timeStart: null, timeEnd: null };
@@ -366,16 +371,6 @@ jQuery(document).ready(function($) {
       return {
         showDate: !!dateText,
         dateText: dateText || null,
-        showTime: times.showTime,
-        timeStart: times.timeStart,
-        timeEnd: times.timeEnd,
-      };
-    }
-
-    if (event.event_type === 'ongoing') {
-      return {
-        showDate: true,
-        dateText: ongoingUpcomingLabel(event),
         showTime: times.showTime,
         timeStart: times.timeStart,
         timeEnd: times.timeEnd,

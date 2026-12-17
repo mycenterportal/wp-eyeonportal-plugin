@@ -11,6 +11,10 @@ if ($date_display === '' || $date_display === null) {
   elseif ($event_type === 'custom') $date_display = 'allDates';
   else $date_display = 'upcoming';
 }
+// Static events (ongoing) never show a date, "Ongoing" label, or calendar icon on the single page.
+if ($event_type === 'ongoing') {
+  $date_display = 'hide';
+}
 $custom_dates = isset($mycenterevent['custom_dates']) ? eyeon_sort_custom_dates($mycenterevent['custom_dates']) : [];
 $show_time = ($time_display === 'show' && empty($mycenterevent['is_all_day_event']));
 
@@ -62,13 +66,7 @@ if ($date_display === 'hide') {
     ];
   }
 } elseif ($date_display === 'upcoming') {
-  if ($event_type === 'ongoing') {
-    $event_dates_list[] = [
-      'label' => eyeon_ongoing_upcoming_label($mycenterevent),
-      'start_time' => null,
-      'end_time' => null,
-    ];
-  } elseif ($has_recurrence && !empty($mycenterevent['repeat_rrule'])) {
+  if ($has_recurrence && !empty($mycenterevent['repeat_rrule'])) {
     // Include today while the occurrence is still upcoming (end time / all-day).
     $today = eyeon_center_now($center_timezone)['date'];
     $lower = eyeon_calendar_date($mycenterevent['start_date'] ?? null);
